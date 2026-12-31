@@ -5,16 +5,15 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: macos-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
       - name: Install dependencies
         run: |
-          sudo apt-get update
-          sudo apt-get install -y make git curl unzip zip libplist-dev libssl-dev zlib1g-dev python3-pil build-essential
-          git clone https://github.com/ProcursusTeam/ldid.git /tmp/ldid && make -C /tmp/ldid -j$(nproc) && sudo install -m755 /tmp/ldid/ldid /usr/local/bin/ldid
+          brew install ldid dpkg
+          python3 -m pip install --break-system-packages Pillow || python3 -m pip install Pillow
 
       - name: Setup Theos
         run: |
