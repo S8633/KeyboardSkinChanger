@@ -1,0 +1,46 @@
+name: Build WXKB Skin Deb
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y make git curl unzip zip ldid libplist-dev libssl-dev zlib1g-dev python3-pil
+
+      - name: Setup Theos
+        run: |
+          git clone --recursive https://github.com/theos/theos.git $HOME/theos
+          echo "THEOS=$HOME/theos" >> $GITHUB_ENV
+          curl -L https://github.com/theos/sdks/releases/download/master/iPhoneOS15.5.sdk.tar.xz -o /tmp/sdk.tar.xz
+          mkdir -p $HOME/theos/sdks
+          tar -xJf /tmp/sdk.tar.xz -C $HOME/theos/sdks
+
+      - name: Create project files
+        run: |
+          bash build.sh
+
+      - name: Fetch minizip
+        run: |
+          mkdir -p vendor/minizip
+          curl -L https://raw.githubusercontent.com/madler/zlib/master/contrib/minizip/ioapi.c -o vendor/minizip/ioapi.c
+          curl -L https://raw.githubusercontent.com/madler/zlib/master/contrib/minizip/ioapi.h -o vendor/minizip/ioapi.h
+          curl -L https://raw.githubusercontent.com/madler/zlib/master/contrib/minizip/unzip.c -o vendor/minizip/unzip.c
+          curl -L https://raw.githubusercontent.com/madler/zlib/master/contrib/minizip/unzip.h -o vendor/minizip/unzip.h
+
+      - name: Build deb
+        run: |
+          make clean && make package
+
+      - name: Upload deb
+        uses: actions/upload-artifact@v4
+        with:
+          name: wxkb-skin-deb
+          path: packages/*.deb
