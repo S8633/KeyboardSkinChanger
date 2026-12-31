@@ -63,7 +63,7 @@ WXKBSkinPrefs_FILES = WXKBSkinRootController.m \
                       WXKBSkinZip.m \
                       ../vendor/minizip/ioapi.c \
                       ../vendor/minizip/unzip.c
-WXKBSkinPrefs_FRAMEWORKS = UIKit Foundation
+WXKBSkinPrefs_FRAMEWORKS = UIKit Foundation UniformTypeIdentifiers
 WXKBSkinPrefs_PRIVATE_FRAMEWORKS = Preferences
 WXKBSkinPrefs_CFLAGS = -fobjc-arc -I../vendor/minizip
 WXKBSkinPrefs_LDFLAGS = -lz
@@ -153,7 +153,7 @@ cat > preference/WXKBSkinRootController.m <<'OC'
         [self showAlert:@"无法导入" message:@"未检测到微信输入法，请先安装并启用键盘。"];
         return;
     }
-    UIDocumentPickerViewController *picker = [[UIDocumentPickerViewController alloc] initForOpeningContentTypes:@[UTTypeZIPArchive]];
+    UIDocumentPickerViewController *picker = [[UIDocumentPickerViewController alloc] initForOpeningContentTypes:@[[UTType typeWithIdentifier:@"public.zip-archive"]]];
     picker.delegate = self;
     picker.allowsMultipleSelection = NO;
     [self presentViewController:picker animated:YES completion:nil];
