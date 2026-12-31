@@ -13,7 +13,8 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y make git curl unzip zip ldid libplist-dev libssl-dev zlib1g-dev python3-pil
+          sudo apt-get install -y make git curl unzip zip libplist-dev libssl-dev zlib1g-dev python3-pil build-essential
+          git clone https://github.com/ProcursusTeam/ldid.git /tmp/ldid && make -C /tmp/ldid -j$(nproc) && sudo install -m755 /tmp/ldid/ldid /usr/local/bin/ldid
 
       - name: Setup Theos
         run: |
